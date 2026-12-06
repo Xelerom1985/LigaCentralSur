@@ -445,8 +445,16 @@ function TabJugadores({ data }) {
 const copaJornadasActual = () => jornadasCopa(getTorneoPrefix())
 
 // Franjas horarias de los partidos según el torneo
-const gameSlots = () => {
+// Fechas puntuales que se juegan en otro horario (solo esa fecha; las demás usan las franjas normales).
+// En esas fechas tampoco corren las excepciones de horario por equipo: los horarios se acordaron aparte.
+const HORARIOS_ESPECIALES = {
+  'sabados2/': { 10: [12, 13, 14, 15] },   // 12/12: jornada adelantada
+}
+const horarioEspecial = fecha => HORARIOS_ESPECIALES[getTorneoPrefix()]?.[fecha]
+
+const gameSlots = fecha => {
   const p = getTorneoPrefix()
+  if (horarioEspecial(fecha)) return horarioEspecial(fecha)
   if (p === 'sabados2/') return [13, 14, 15, 16]
   if (p === 'domingos/') return [10, 11, 12, 13]
   return [14, 15, 16]
@@ -464,8 +472,8 @@ const EXCLUSIONES_HORARIO = {
 }
 
 // Horas (números) que NO se pueden usar para un partido entre estos dos equipos
-function horasNoPermitidas(local, visitante, equipos = {}) {
-  const reglas = EXCLUSIONES_HORARIO[getTorneoPrefix()] || []
+function horasNoPermitidas(local, visitante, equipos = {}, fecha) {
+  const reglas = horarioEspecial(fecha) ? [] : (EXCLUSIONES_HORARIO[getTorneoPrefix()] || [])
   const out = new Set()
   for (const r of reglas) {
     const juega = [local, visitante].some(id => id && r.equipo.test(equipos[id]?.nombre || ''))
@@ -477,9 +485,9 @@ function horasNoPermitidas(local, visitante, equipos = {}) {
 }
 
 // Si la hora ("15:00" o 15) no está permitida devuelve el aviso para mostrar, si no null
-function avisoHorario(local, visitante, hora, equipos = {}) {
+function avisoHorario(local, visitante, hora, equipos = {}, fecha) {
   const h = typeof hora === 'number' ? hora : parseInt(String(hora).split(':')[0], 10)
-  if (!horasNoPermitidas(local, visitante, equipos).has(h)) return null
+  if (!horasNoPermitidas(local, visitante, equipos, fecha).has(h)) return null
   const reglas = EXCLUSIONES_HORARIO[getTorneoPrefix()] || []
   for (const r of reglas) {
     const eq = [local, visitante].find(id => id && r.equipo.test(equipos[id]?.nombre || ''))
@@ -493,8 +501,8 @@ function avisoHorario(local, visitante, hora, equipos = {}) {
 }
 
 // 'ocupadas' = horas (números) de partidos que ya están cargados en la fecha: se reparte el resto alrededor de ellos
-function assignMatchSlots(matches, equipos = {}, ocupadas = []) {
-  const slots = gameSlots()
+function assignMatchSlots(matches, equipos = {}, ocupadas = [], fecha) {
+  const slots = gameSlots(fecha)
   // 'extra' sube el cupo de partidos por franja cuando las reglas de horario no entran en el reparto parejo
   const asignar = extra => {
     const res = new Map()
@@ -506,7 +514,7 @@ function assignMatchSlots(matches, equipos = {}, ocupadas = []) {
     mezclados.forEach((m, i) => res.set(m, fichas[i]))
     return res
   }
-  const cumple = res => matches.every(m => !horasNoPermitidas(m.local, m.visitante, equipos).has(res.get(m)))
+  const cumple = res => matches.every(m => !horasNoPermitidas(m.local, m.visitante, equipos, fecha).has(res.get(m)))
   // Se reparte al azar y se repite hasta que ningún partido caiga en un horario prohibido
   let res = asignar(0)
   for (let extra = 0; extra <= 3; extra++) {
@@ -777,7 +785,7 @@ function PartidoJugable({ p, equipos, jugadores, goles, tarjetas, fechaDia, cerr
   }
   // Un toque en una franja horaria = guarda la hora del partido
   const guardarHora = async nueva => {
-    const aviso = avisoHorario(p.local, p.visitante, nueva, equipos)
+    const aviso = avisoHorario(p.local, p.visitante, nueva, equipos, p.fase === 'liga' ? p.numero : null)
     if (aviso) { alert(aviso); return }
     setHora(nueva)
     const dia = fechaDia || (p.fechaHora ? p.fechaHora.split('T')[0] : null)
@@ -858,7 +866,7 @@ function PartidoJugable({ p, equipos, jugadores, goles, tarjetas, fechaDia, cerr
         {/* Hora: botones con las franjas del torneo (se guarda al tocar) */}
         {!bloqueado && (
           <div className="flex gap-2">
-            {gameSlots().map(n => {
+            {gameSlots(p.fase === 'liga' ? p.numero : null).map(n => {
               const h = `${n}:00`
               return (
                 <button key={h} onClick={() => guardarHora(h)}
@@ -1295,7 +1303,7 @@ function TabPartidos({ data }) {
     const horasFijas = completar
       ? fijosLiga.map(p => parseInt(String(p.fechaHora ? p.fechaHora.split('T')[1] : (p.hora || '')).split(':')[0], 10)).filter(h => !isNaN(h))
       : []
-    const slotMap = assignMatchSlots(activos, equipos, horasFijas)
+    const slotMap = assignMatchSlots(activos, equipos, horasFijas, fechaSel)
     const activosSorted = [...activos].sort((a, b) => (slotMap.get(a) ?? 14) - (slotMap.get(b) ?? 14))
     for (const m of activosSorted) {
       const slot = slotMap.get(m) ?? 14
@@ -1354,7 +1362,7 @@ function TabPartidos({ data }) {
       })
     }))
     // agrupar por hora
-    const slotOrder = gameSlots().map(h => `${h}:00`)
+    const slotOrder = gameSlots(fechaSel).map(h => `${h}:00`)
     const bySlot = {}, libres = []
     const sorted = [...partidosFecha].sort((a,b)=>{
       const ha=a.fechaHora?a.fechaHora.split('T')[1]?.slice(0,5):(a.hora||'99:99')
@@ -1457,7 +1465,7 @@ function TabPartidos({ data }) {
     if (!manualVisitante) return alert('Elegí el visitante (o LIBRE)')
     if (manualLocal === manualVisitante) return alert('Local y visitante no pueden ser el mismo')
     if (manualVisitante !== '__libre__') {
-      const aviso = avisoHorario(manualLocal, manualVisitante, manualHora, equipos)
+      const aviso = avisoHorario(manualLocal, manualVisitante, manualHora, equipos, fechaSel)
       if (aviso) return alert(aviso)
     }
     setAgregando(true)
@@ -1670,7 +1678,7 @@ function TabPartidos({ data }) {
                 <div>
                   <p className="text-[10px] text-gray-500 mb-1 font-semibold uppercase tracking-wider">Horario</p>
                   <div className="flex gap-2">
-                    {gameSlots().map(h => `${h}:00`).map(h => (
+                    {gameSlots(fechaSel).map(h => `${h}:00`).map(h => (
                       <button
                         key={h}
                         onClick={() => setManualHora(h)}
