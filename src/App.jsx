@@ -73,6 +73,7 @@ export default function App() {
   const [seccion, setSeccion] = useState('home')
   const [authed, setAuthed] = useState(false)
   const [showPin, setShowPin] = useState(false)
+  const [showFinalizada, setShowFinalizada] = useState(false)
   const [pinInput, setPinInput] = useState('')
   const [pinError, setPinError] = useState(false)
 
@@ -356,7 +357,7 @@ export default function App() {
           </button>
 
           {/* SÁBADOS · 1RA EDICIÓN (terminada) */}
-          <button onClick={() => elegirTorneo('sabados')}
+          <button onClick={() => setShowFinalizada(true)}
             className="relative w-full bg-gray-600/60 backdrop-blur-sm border border-gray-400/40 text-white rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
             <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">1RA EDICIÓN</span>
             <span>⚽ SÁBADOS LIBRE</span>
@@ -364,6 +365,29 @@ export default function App() {
           </button>
         </div>
       </div>
+
+      {/* Modal Liga Finalizada */}
+      {showFinalizada && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-8" onClick={() => setShowFinalizada(false)}>
+          <div className="absolute inset-0 bg-black/70" />
+          <div className="relative bg-[#1a1a1a] border border-gray-600/50 rounded-2xl px-6 py-7 w-full max-w-xs text-center space-y-4 shadow-2xl"
+            onClick={e => e.stopPropagation()}>
+            <div className="text-4xl">🏆</div>
+            <p className="text-white font-bold text-base leading-snug">Esta liga ya finalizó</p>
+            <p className="text-gray-400 text-sm leading-relaxed">Podés igualmente consultar los resultados y estadísticas.</p>
+            <div className="flex gap-3 pt-1">
+              <button onClick={() => setShowFinalizada(false)}
+                className="flex-1 py-3 rounded-xl bg-[#111] border border-gray-600/40 text-gray-300 text-sm font-semibold active:scale-95 transition-all">
+                Cancelar
+              </button>
+              <button onClick={() => { setShowFinalizada(false); elegirTorneo('sabados') }}
+                className="flex-1 py-3 rounded-xl bg-green-700/80 border border-green-600/50 text-white text-sm font-bold active:scale-95 transition-all">
+                Aceptar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal PIN en lobby */}
       {showPin && (

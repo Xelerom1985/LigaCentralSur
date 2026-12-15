@@ -105,6 +105,8 @@ export default function Fixture({ data, torneo, onBack }) {
     const rv = resumenDeVuelta(partidos, p)
     const textoSerie = rv ? textoGlobal(rv.res, id => equipos[id]?.nombre || '?') : null
     const eqVisitante = equipos[p.visitante] || {}
+    const escudoLocal = (p.localAliasId ? equipos[p.localAliasId] : eqLocal)?.escudo
+    const escudoVisitante = (p.visitanteAliasId ? equipos[p.visitanteAliasId] : eqVisitante)?.escudo
     const fecha = formatFecha(p.fechaHora)
     const hora = formatHora(p.fechaHora) || p.hora || null
 
@@ -135,8 +137,8 @@ export default function Fixture({ data, torneo, onBack }) {
         <div className="flex items-center gap-2">
           {/* Local */}
           <div className="flex-1 flex flex-col items-end gap-1">
-            {eqLocal.escudo && <img src={eqLocal.escudo} className="w-9 h-9 object-contain rounded" />}
-            <p className="text-xs font-semibold text-right leading-tight">{eqLocal.nombre || (p.local ? '?' : 'A definir')}</p>
+            {escudoLocal && <img src={escudoLocal} className="w-9 h-9 object-contain rounded" />}
+            <p className="text-xs font-semibold text-right leading-tight">{p.localAlias || eqLocal.nombre || (p.local ? '?' : 'A definir')}</p>
           </div>
           {/* Resultado o VS */}
           <div className="w-20 text-center flex-shrink-0">
@@ -155,8 +157,8 @@ export default function Fixture({ data, torneo, onBack }) {
           </div>
           {/* Visitante */}
           <div className="flex-1 flex flex-col items-start gap-1">
-            {eqVisitante.escudo && <img src={eqVisitante.escudo} className="w-9 h-9 object-contain rounded" />}
-            <p className="text-xs font-semibold leading-tight">{eqVisitante.nombre || (p.visitante ? '?' : 'A definir')}</p>
+            {escudoVisitante && <img src={escudoVisitante} className="w-9 h-9 object-contain rounded" />}
+            <p className="text-xs font-semibold leading-tight">{p.visitanteAlias || eqVisitante.nombre || (p.visitante ? '?' : 'A definir')}</p>
           </div>
         </div>
         {textoSerie && <p className="text-center text-[11px] font-semibold text-yellow-300/90 mt-2">{textoSerie}</p>}
