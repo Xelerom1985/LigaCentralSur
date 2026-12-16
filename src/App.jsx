@@ -29,6 +29,7 @@ import Equipos from './components/Equipos'
 import Stats from './components/Stats'
 import Admin from './components/Admin'
 import MiEquipo from './components/MiEquipo'
+import ComoInstalar from './components/ComoInstalar'
 
 const PIN = '2041'
 const CRED_KEY = 'lcs_admin_cred'
@@ -74,6 +75,7 @@ export default function App() {
   const [authed, setAuthed] = useState(false)
   const [showPin, setShowPin] = useState(false)
   const [showFinalizada, setShowFinalizada] = useState(false)
+  const [showInstalar, setShowInstalar] = useState(false)
   const [pinInput, setPinInput] = useState('')
   const [pinError, setPinError] = useState(false)
 
@@ -321,6 +323,9 @@ export default function App() {
     setSeccion(authed ? 'admin' : 'home')
   }
 
+  // ── PÁGINA INSTALACIÓN ─────────────────────────────────────────────
+  if (showInstalar) return <ComoInstalar volver={() => setShowInstalar(false)} />
+
   // ── LOBBY ──────────────────────────────────────────────────────────
   if (!torneo) return (
     <div className="min-h-dvh bg-[#0a0a0a] text-white relative overflow-hidden">
@@ -364,6 +369,15 @@ export default function App() {
             <span className="text-sm font-semibold text-gray-200/80 tracking-widest uppercase">Pasco Central</span>
           </button>
         </div>
+
+        {/* Botón instalación */}
+        <button onClick={() => setShowInstalar(true)}
+          className="mt-2 flex items-center gap-2 text-white/40 text-sm active:text-white/70 transition-colors py-2 px-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 12V4m0 0L8 8m4-4l4 4" />
+          </svg>
+          Instalar la app
+        </button>
       </div>
 
       {/* Modal Liga Finalizada */}
@@ -519,6 +533,16 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* Botón instalar para iOS (no tiene beforeinstallprompt) */}
+      {!showInstall && seccion !== 'instalar' && seccion !== 'admin' && (
+        <button onClick={() => setSeccion('instalar')}
+          className="fixed bottom-[80px] right-3 z-30 flex items-center gap-1.5 bg-black/50 backdrop-blur-sm border border-white/15 rounded-full px-3 py-1.5 text-white/35 text-[11px] active:text-white/60 transition-all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 12V4m0 0L8 8m4-4l4 4" />
+          </svg>
+          Instalar
+        </button>
+      )}
 
       {/* Modal PIN */}
       {showPin && (
@@ -589,6 +613,7 @@ export default function App() {
       {seccion === 'equipos' && <Equipos data={data} />}
       {seccion === 'stats' && <Stats data={offlineData} torneo={torneo} onBack={() => setSeccion('miequipo')} />}
       {seccion === 'admin' && authed && <Admin data={data} />}
+      {seccion === 'instalar' && <ComoInstalar volver={() => setSeccion('home')} />}
 
       <Navbar seccion={seccion} navegar={navegar} torneo={torneo} authed={authed} />
 
