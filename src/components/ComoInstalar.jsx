@@ -41,7 +41,7 @@ export default function ComoInstalar({ volver }) {
       <div className="flex-1 overflow-y-auto px-4 max-w-md mx-auto w-full flex flex-col gap-5 py-5 pb-10">
         {/* Presentación */}
         <div className="flex items-center gap-4">
-          <img src="/logo.png" alt="" className="w-16 h-16 rounded-2xl bg-[#0a0a0a] border border-green-900/40 object-contain p-1 flex-shrink-0" />
+          <img src="/icon-512.png" alt="" className="w-20 h-20 object-contain flex-shrink-0" />
           <div>
             <p className="font-black text-xl leading-tight">Liga Central Sur</p>
             <p className="text-xs text-white/50 mt-1">Gratis · sin Play Store ni App Store</p>
