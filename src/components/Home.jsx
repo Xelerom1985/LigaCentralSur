@@ -83,6 +83,7 @@ const BOMBERS = { nombre: 'Bombers',     logo: '/sponsors/bombers.png', instagra
 const SPONSORS = {
   sabados2: [SB, ROMAN, BOMBERS],
   domingos: [SB],
+  domingos2: [SB],
 }
 
 // Fechas cuyo cruce no se muestra en Inicio mientras se arma el fixture (sacar el número cuando esté listo)

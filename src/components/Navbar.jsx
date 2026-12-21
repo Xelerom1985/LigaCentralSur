@@ -56,7 +56,7 @@ const ORDEN_ADMIN   = ['home', 'miequipo', 'fixture', 'tabla', 'equipos', 'copas
 export default function Navbar({ seccion, navegar, torneo, authed }) {
   const tabs = authed
     ? ORDEN_ADMIN.map(id => TABS.find(t => t.id === id))
-    : (torneo === 'domingos' || torneo === 'sabados2' ? ORDEN_NORMAL.map(id => TABS.find(t => t.id === id)) : TABS)
+    : (torneo === 'domingos' || torneo === 'domingos2' || torneo === 'sabados2' ? ORDEN_NORMAL.map(id => TABS.find(t => t.id === id)) : TABS)
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-green-900/50" style={{background:'#050d07'}}>
       <div className="flex">

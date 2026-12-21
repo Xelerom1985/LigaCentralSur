@@ -38,7 +38,7 @@ const DATA_CACHE_KEY = 'lcs_data_cache'
 const MI_EQUIPO_PREFIX = 'lcs_mi_equipo_'
 const PUBLIC_PATHS = ['equipos', 'jugadores', 'partidos', 'goles', 'tarjetas', 'novedades', 'copas_equipos', 'master_fixture', 'home_fecha', 'fechas_cerradas', 'premios_manual', 'analytics']
 // Prefijo de Firebase por torneo. 'sabados' (la 1ra edición) vive en la raíz ('').
-const TORNEO_PREFIJOS = { domingos: 'domingos/', sabados2: 'sabados2/' }
+const TORNEO_PREFIJOS = { domingos: 'domingos/', domingos2: 'domingos2/', sabados2: 'sabados2/' }
 const prefijoDe = t => TORNEO_PREFIJOS[t] || ''
 
 export default function App() {
@@ -49,10 +49,10 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || '{}') } catch { return {} }
   })
   const TORNEO_KEY = 'lcs_torneo'
-  // null = lobby, 'sabados' | 'sabados2' | 'domingos' — se restaura desde localStorage para que un refresh no vuelva al lobby
+  // null = lobby, 'sabados' | 'sabados2' | 'domingos' | 'domingos2' — se restaura desde localStorage para que un refresh no vuelva al lobby
   const [torneo, setTorneo] = useState(() => {
     const guardado = localStorage.getItem(TORNEO_KEY)
-    return ['sabados', 'sabados2', 'domingos'].includes(guardado) ? guardado : null
+    return ['sabados', 'sabados2', 'domingos', 'domingos2'].includes(guardado) ? guardado : null
   })
   // Ir al lobby (casita) borra la preferencia guardada; elegir un torneo la guarda
   const irAlLobby = () => { localStorage.removeItem(TORNEO_KEY); setTorneo(null); setMiEquipo(undefined) }
@@ -60,7 +60,7 @@ export default function App() {
   // null = "ver general"; teamId string = equipo elegido; undefined = no eligió aún
   const [miEquipo, setMiEquipo] = useState(() => {
     const torneoGuardado = localStorage.getItem(TORNEO_KEY)
-    if (!['sabados', 'sabados2', 'domingos'].includes(torneoGuardado)) return undefined
+    if (!['sabados', 'sabados2', 'domingos', 'domingos2'].includes(torneoGuardado)) return undefined
     const val = localStorage.getItem(MI_EQUIPO_PREFIX + torneoGuardado)
     if (val === null) return undefined
     return val === '' ? null : val
@@ -74,7 +74,7 @@ export default function App() {
   const [seccion, setSeccion] = useState('home')
   const [authed, setAuthed] = useState(false)
   const [showPin, setShowPin] = useState(false)
-  const [showFinalizada, setShowFinalizada] = useState(false)
+  const [showFinalizada, setShowFinalizada] = useState(null)   // null | 'sabados' | 'domingos' (liga finalizada elegida)
   const [showInstalar, setShowInstalar] = useState(() => window.location.hash === '#instalar')
   const [pinInput, setPinInput] = useState('')
   const [pinError, setPinError] = useState(false)
@@ -354,15 +354,24 @@ export default function App() {
             <span className="text-sm font-semibold text-green-200/80 tracking-widest uppercase">Pasco Central</span>
           </button>
 
-          {/* DOMINGOS */}
-          <button onClick={() => elegirTorneo('domingos')}
-            className="w-full bg-green-700/60 backdrop-blur-sm border border-green-500/40 text-white rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
+          {/* DOMINGOS · 2DA EDICIÓN */}
+          <button onClick={() => elegirTorneo('domingos2')}
+            className="relative w-full bg-green-700/60 backdrop-blur-sm border border-green-500/40 text-white rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
+            <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">2DA EDICIÓN</span>
             <span>⚽ DOMINGOS</span>
             <span className="text-sm font-semibold text-green-200/80 tracking-widest uppercase">Pasco Central</span>
           </button>
 
+          {/* DOMINGOS · 1RA EDICIÓN (terminada) */}
+          <button onClick={() => setShowFinalizada('domingos')}
+            className="relative w-full bg-gray-600/60 backdrop-blur-sm border border-gray-400/40 text-white rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
+            <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">1RA EDICIÓN</span>
+            <span>⚽ DOMINGOS</span>
+            <span className="text-sm font-semibold text-gray-200/80 tracking-widest uppercase">Pasco Central</span>
+          </button>
+
           {/* SÁBADOS · 1RA EDICIÓN (terminada) */}
-          <button onClick={() => setShowFinalizada(true)}
+          <button onClick={() => setShowFinalizada('sabados')}
             className="relative w-full bg-gray-600/60 backdrop-blur-sm border border-gray-400/40 text-white rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
             <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">1RA EDICIÓN</span>
             <span>⚽ SÁBADOS LIBRE</span>
@@ -382,7 +391,7 @@ export default function App() {
 
       {/* Modal Liga Finalizada */}
       {showFinalizada && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-8" onClick={() => setShowFinalizada(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-8" onClick={() => setShowFinalizada(null)}>
           <div className="absolute inset-0 bg-black/70" />
           <div className="relative bg-[#1a1a1a] border border-gray-600/50 rounded-2xl px-6 py-7 w-full max-w-xs text-center space-y-4 shadow-2xl"
             onClick={e => e.stopPropagation()}>
@@ -390,11 +399,11 @@ export default function App() {
             <p className="text-white font-bold text-base leading-snug">Esta liga ya finalizó</p>
             <p className="text-gray-400 text-sm leading-relaxed">Podés igualmente consultar los resultados y estadísticas.</p>
             <div className="flex gap-3 pt-1">
-              <button onClick={() => setShowFinalizada(false)}
+              <button onClick={() => setShowFinalizada(null)}
                 className="flex-1 py-3 rounded-xl bg-[#111] border border-gray-600/40 text-gray-300 text-sm font-semibold active:scale-95 transition-all">
                 Cancelar
               </button>
-              <button onClick={() => { setShowFinalizada(false); elegirTorneo('sabados') }}
+              <button onClick={() => { const t = showFinalizada; setShowFinalizada(null); elegirTorneo(t) }}
                 className="flex-1 py-3 rounded-xl bg-green-700/80 border border-green-600/50 text-white text-sm font-bold active:scale-95 transition-all">
                 Aceptar
               </button>

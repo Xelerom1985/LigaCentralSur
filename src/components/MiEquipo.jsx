@@ -10,7 +10,7 @@ function EscudoEq({ equipo, size = 'w-10 h-10' }) {
   )
 }
 
-const TORNEO_LABEL = { sabados: 'Sábados · 1ra Ed.', sabados2: 'Sábados · 2da Ed.', domingos: 'Domingos' }
+const TORNEO_LABEL = { sabados: 'Sábados · 1ra Ed.', sabados2: 'Sábados · 2da Ed.', domingos: 'Domingos · 1ra Ed.', domingos2: 'Domingos · 2da Ed.' }
 
 function fmtHora(str) {
   if (!str) return null
