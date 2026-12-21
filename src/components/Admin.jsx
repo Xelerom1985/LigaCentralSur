@@ -448,7 +448,7 @@ const copaJornadasActual = () => jornadasCopa(getTorneoPrefix())
 // Fechas puntuales que se juegan en otro horario (solo esa fecha; las demás usan las franjas normales).
 // En esas fechas tampoco corren las excepciones de horario por equipo: los horarios se acordaron aparte.
 const HORARIOS_ESPECIALES = {
-  'sabados2/': { 10: [12, 13, 14, 15] },   // 12/12: jornada adelantada
+  'sabados2/': { 10: [12, 13, 14, 15], 11: [11, 12, 13, 14, 15, 16] },   // F10: de 12 a 15 · F11: de 11 a 17
 }
 const horarioEspecial = fecha => HORARIOS_ESPECIALES[getTorneoPrefix()]?.[fecha]
 
@@ -2712,7 +2712,8 @@ function TabFinanzas({ data }) {
     let total = Number(deudaInicial[eqId] || 0)
     fechasFinanzas.forEach(([n, f]) => {
       if (!equiposQueJuegan(n).has(eqId)) return
-      const c = Number(f.cuota || 0)
+      // cuotaEquipo: cuota especial de un equipo solo en esa fecha; si no hay, la general
+      const c = Number(f.cuotaEquipo?.[eqId] ?? f.cuota ?? 0)
       const p = (f.pagos || {})[eqId] || {}
       total += c - (Number(p.efectivo || 0) + Number(p.transferencia || 0))
     })
@@ -2835,6 +2836,9 @@ function TabFinanzas({ data }) {
                       className="w-full bg-[#1a1a1a] border border-green-900/30 rounded-lg px-2 py-1.5 text-white text-xs outline-none" />
                   </div>
                 </div>
+                {fFecha.cuotaEquipo?.[id] != null && (
+                  <p className="text-[10px] text-yellow-400 font-semibold">Cuota especial esta fecha: {fmtMoney(fFecha.cuotaEquipo[id])}</p>
+                )}
                 <p className="text-xs">
                   <span className="text-gray-500">Debe: </span>
                   <span className={`font-bold ${deudaTotal > 0 ? 'text-red-400' : deudaTotal < 0 ? 'text-green-400' : 'text-gray-400'}`}>

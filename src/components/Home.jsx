@@ -64,11 +64,17 @@ function Lightbox({ src, onClose }) {
 }
 
 // Campeones de la 1ra Edición (Sábados): se muestran en el Inicio de ese torneo
-const CAMPEONES = [
-  { copa: 'Oro',    emoji: '🥇', buscar: /antidoping/i },
-  { copa: 'Plata',  emoji: '🥈', buscar: /goat/i },
-  { copa: 'Bronce', emoji: '🥉', buscar: /197/ },
-]
+const CAMPEONES_POR_TORNEO = {
+  sabados: { titulo: '1ra Edición', lista: [
+    { copa: 'Oro',    emoji: '🥇', buscar: /antidoping/i },
+    { copa: 'Plata',  emoji: '🥈', buscar: /goat/i },
+    { copa: 'Bronce', emoji: '🥉', buscar: /197/ },
+  ] },
+  domingos: { titulo: 'Domingos', lista: [
+    { copa: 'Oro',    emoji: '🥇', buscar: /facu/i },
+    { copa: 'Plata',  emoji: '🥈', buscar: /sao jose/i },
+  ] },
+}
 
 // Sponsors por torneo: logos en /public/sponsors, link a su Instagram
 const SB      = { nombre: 'SB Sports',   logo: '/sponsors/sb.png',      instagram: 'https://www.instagram.com/sbsports.ar/' }
@@ -79,6 +85,9 @@ const SPONSORS = {
   domingos: [SB],
 }
 
+// Fechas cuyo cruce no se muestra en Inicio mientras se arma el fixture (sacar el número cuando esté listo)
+const EN_CONSTRUCCION = { sabados2: [] }
+
 export default function Home({ data, torneo }) {
   const equipos  = data.equipos  || {}
   const partidos = data.partidos || {}
@@ -88,6 +97,7 @@ export default function Home({ data, torneo }) {
   const COPA_JORNADAS = jornadasCopa(torneo)
   const esCopaHome = typeof homeFecha === 'string' && !!COPA_JORNADAS[homeFecha]
   const esAmistosoHome = homeFecha === 'amistoso'
+  const enConstruccion = !!EN_CONSTRUCCION[torneo]?.includes(Number(homeFecha))
 
   const fechaPartidos = useMemo(() => {
     if (!homeFecha) return []
@@ -114,6 +124,15 @@ export default function Home({ data, torneo }) {
       .map(([fase, ps]) => ({ fase, partidos: ps }))
       .sort((a, b) => (orden[a.fase.split('_')[0]] ?? 9) - (orden[b.fase.split('_')[0]] ?? 9))
   }, [fechaPartidos, esCopaHome])
+
+  // Amistosos cargados mientras el Inicio muestra una jornada de copa: van en un bloque aparte, debajo
+  const amistososCopa = useMemo(() => {
+    if (!esCopaHome) return []
+    return Object.entries(partidos)
+      .filter(([, p]) => p.fase === 'amistoso' && !p.libre && p.local && p.visitante)
+      .map(([id, p]) => ({ id, ...p }))
+      .sort((x, y) => (x.fechaHora || x.hora || '99').localeCompare(y.fechaHora || y.hora || '99'))
+  }, [partidos, esCopaHome])
 
   const novedadesList = useMemo(() =>
     Object.entries(novedades)
@@ -163,6 +182,9 @@ export default function Home({ data, torneo }) {
           ) : p.jugado ? (
             <>
               <p className="text-white font-black text-xl leading-tight">{p.golesLocal} - {p.golesVisitante}</p>
+              {!rv && p.penalesLocal != null && p.penalesVisitante != null && (
+                <p className="text-yellow-300 font-bold text-[11px] leading-tight">({p.penalesLocal}-{p.penalesVisitante} pen.)</p>
+              )}
               {hora && <p className="text-green-400/50 text-[10px] leading-tight mt-1">{hora}</p>}
             </>
           ) : hora ? (
@@ -199,14 +221,14 @@ export default function Home({ data, torneo }) {
       <div className="absolute inset-x-0 top-[24%] bottom-[72px] overflow-y-auto flex flex-col">
         <div className="px-4 pt-2 pb-3 space-y-3">
 
-          {/* CAMPEONES — Sábados 1ra Edición terminada */}
-          {torneo === 'sabados' && (
+          {/* CAMPEONES — torneos terminados (Sábados 1ra Edición, Domingos) */}
+          {CAMPEONES_POR_TORNEO[torneo] && (
             <div className="bg-black/60 backdrop-blur-sm rounded-2xl overflow-hidden border border-yellow-500/30">
               <div className="px-4 py-2.5 border-b border-white/10 text-center">
-                <span className="text-yellow-400 text-xs font-black uppercase tracking-widest">🏆 Campeones · 1ra Edición</span>
+                <span className="text-yellow-400 text-xs font-black uppercase tracking-widest">🏆 Campeones · {CAMPEONES_POR_TORNEO[torneo].titulo}</span>
               </div>
               <div className="divide-y divide-white/5">
-                {CAMPEONES.map(({ copa, emoji, buscar }) => {
+                {CAMPEONES_POR_TORNEO[torneo].lista.map(({ copa, emoji, buscar }) => {
                   const eq = Object.values(equipos).find(e => buscar.test(e.nombre || '')) || {}
                   return (
                     <div key={copa} className="px-4 py-4 flex flex-col items-center gap-2 text-center">
@@ -230,13 +252,17 @@ export default function Home({ data, torneo }) {
                 <span className="text-green-400 text-xs font-black uppercase tracking-widest">
                   {esAmistosoHome ? '🤝 Amistosos' : `Fecha ${homeFecha}`} · Liga Central Sur
                 </span>
-                {fechaLabel && (
+                {fechaLabel && !enConstruccion && (
                   <span className="text-gray-400 text-xs capitalize">{fechaLabel}</span>
                 )}
               </div>
-              <div className="divide-y divide-white/5">
-                {fechaPartidos.map(p => <MatchRow key={p.id} p={p} />)}
-              </div>
+              {enConstruccion ? (
+                <p className="px-4 py-8 text-center text-amber-400 text-base font-black uppercase tracking-widest">🚧 Fixture en construcción 🚧</p>
+              ) : (
+                <div className="divide-y divide-white/5">
+                  {fechaPartidos.map(p => <MatchRow key={p.id} p={p} />)}
+                </div>
+              )}
             </div>
           )}
 
@@ -255,6 +281,22 @@ export default function Home({ data, torneo }) {
               </div>
             </div>
           ))}
+
+          {torneo !== 'sabados' && homeFecha && esCopaHome && amistososCopa.length > 0 && (
+            <div className="bg-black/60 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/10">
+              <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
+                <span className="text-green-400 text-xs font-black uppercase tracking-widest">🤝 Amistoso</span>
+                {amistososCopa[0].fechaHora && (
+                  <span className="text-gray-400 text-xs capitalize">
+                    {new Date(amistososCopa[0].fechaHora).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' })}
+                  </span>
+                )}
+              </div>
+              <div className="divide-y divide-white/5">
+                {amistososCopa.map(p => <MatchRow key={p.id} p={p} />)}
+              </div>
+            </div>
+          )}
 
           {novedadesList.map(n => (
             <div key={n.id} className="bg-black/60 backdrop-blur-sm rounded-2xl overflow-hidden border border-white/10">

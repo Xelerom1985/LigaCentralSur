@@ -442,6 +442,7 @@ export default function App() {
   if (torneo && miEquipo === undefined) {
     const equiposObj = data.equipos || {}
     const listaEquipos = Object.entries(equiposObj)
+      .filter(([, e]) => !e.invitado)
       .map(([id, e]) => ({ id, ...e }))
       .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'))
     const cargando = Object.keys(equiposObj).length === 0

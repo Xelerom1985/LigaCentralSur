@@ -12,12 +12,12 @@ export default function Copas({ data, torneo }) {
     .filter(p => p.fase === fase)
     .sort((a, b) => (a.slot ?? a.numero ?? 0) - (b.slot ?? b.numero ?? 0))
 
-  const TeamRow = ({ id, goles, gana }) => {
+  const TeamRow = ({ id, goles, gana, campeon }) => {
     const eq = getEq(id)
     return (
       <div className={`team-row${gana ? ' team-gana' : ''}`}>
         {eq.escudo && <img src={eq.escudo} alt={eq.nombre} />}
-        <span>{eq.nombre || (id ? '?' : 'A definir')}</span>
+        <span>{eq.nombre || (id ? '?' : 'A definir')}{campeon ? ' 🏆' : ''}</span>
         {goles != null && <b className="serie-goles">{goles}</b>}
       </div>
     )
@@ -46,10 +46,17 @@ export default function Copas({ data, torneo }) {
 
   const TbdSlot = ({ p, label, connClass }) => {
     if (p && (p.local || p.visitante)) {
+      // Partido jugado: se muestra el resultado y se marca al ganador (si empatan, define la tanda de penales)
+      const hayRes = !!p.jugado && p.golesLocal != null && p.golesVisitante != null
+      const dif = hayRes ? (Number(p.golesLocal) - Number(p.golesVisitante)) || (Number(p.penalesLocal ?? 0) - Number(p.penalesVisitante ?? 0)) : 0
+      const ganador = dif > 0 ? p.local : dif < 0 ? p.visitante : null
+      const aPen = hayRes && p.penalesLocal != null && p.penalesVisitante != null && Number(p.golesLocal) === Number(p.golesVisitante)
+      const esFinal = label === 'Final'
       return (
         <div className={`match-box ${connClass || ''}`}>
-          <TeamRow id={p.local} />
-          <TeamRow id={p.visitante} />
+          <TeamRow id={p.local} goles={hayRes ? p.golesLocal : null} gana={!!ganador && ganador === p.local} campeon={esFinal && ganador === p.local} />
+          <TeamRow id={p.visitante} goles={hayRes ? p.golesVisitante : null} gana={!!ganador && ganador === p.visitante} campeon={esFinal && ganador === p.visitante} />
+          {aPen && <span className="serie-pen">PEN {p.penalesLocal}-{p.penalesVisitante}</span>}
         </div>
       )
     }
