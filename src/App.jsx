@@ -367,7 +367,7 @@ export default function App() {
             className="relative w-full mt-6 bg-gray-800/80 backdrop-blur-sm border border-gray-600/40 text-white/70 rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
             <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">1RA EDICIÓN</span>
             <span>⚽ DOMINGOS</span>
-            <span className="text-sm font-semibold text-gray-400/80 tracking-widest uppercase">Pasco Central</span>
+            <span className="text-sm font-semibold text-gray-400/80 tracking-widest uppercase">Finalizado</span>
           </button>
 
           {/* SÁBADOS · 1RA EDICIÓN (terminada) */}
@@ -375,7 +375,7 @@ export default function App() {
             className="relative w-full bg-gray-800/80 backdrop-blur-sm border border-gray-600/40 text-white/70 rounded-2xl py-5 text-xl font-black active:scale-95 transition-all shadow-2xl flex flex-col items-center gap-0.5">
             <span className="absolute -top-2.5 -right-2 bg-yellow-500 text-black text-[10px] font-black px-2 py-0.5 rounded-full shadow-lg tracking-wide">1RA EDICIÓN</span>
             <span>⚽ SÁBADOS LIBRE</span>
-            <span className="text-sm font-semibold text-gray-400/80 tracking-widest uppercase">Pasco Central</span>
+            <span className="text-sm font-semibold text-gray-400/80 tracking-widest uppercase">Finalizado</span>
           </button>
         </div>
 
