@@ -374,6 +374,19 @@ export default function Copas({ data, torneo }) {
     )
   }
 
+  // Torneo todavía sin armar: solo el cartel
+  if (torneo === 'domingos2') return (
+    <div className="min-h-dvh">
+      <div className="bg-gradient-to-b from-green-800/60 to-transparent px-4 pt-6 pb-4">
+        <h1 className="text-xl font-black text-white mb-4">Copas</h1>
+        <div className="bg-black/60 rounded-2xl border border-amber-500/30 px-4 py-10 text-center space-y-3">
+          <p className="text-amber-400 text-lg font-black uppercase tracking-widest">🚧 En construcción 🚧</p>
+          <p className="text-white/80 text-sm font-semibold leading-snug">A la espera del fichaje de equipos a la Liga</p>
+        </div>
+      </div>
+    </div>
+  )
+
   return (
     <div className="min-h-dvh">
       <div className="bg-gradient-to-b from-green-800/60 to-transparent px-4 pt-6 pb-4">
