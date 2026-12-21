@@ -87,6 +87,9 @@ const SPONSORS = {
 }
 
 // Fechas cuyo cruce no se muestra en Inicio mientras se arma el fixture (sacar el número cuando esté listo)
+// Torneos que todavía no arrancaron: el Inicio muestra solo el cartel "En construcción"
+const TORNEO_EN_OBRAS = ['domingos2']
+
 const EN_CONSTRUCCION = { sabados2: [] }
 
 export default function Home({ data, torneo }) {
@@ -222,6 +225,14 @@ export default function Home({ data, torneo }) {
       <div className="absolute inset-x-0 top-[24%] bottom-[72px] overflow-y-auto flex flex-col">
         <div className="px-4 pt-2 pb-3 space-y-3">
 
+          {/* Torneo todavía sin armar: solo el cartel */}
+          {TORNEO_EN_OBRAS.includes(torneo) ? (
+            <div className="bg-black/60 backdrop-blur-sm rounded-2xl border border-amber-500/30 px-4 py-10 text-center space-y-3">
+              <p className="text-amber-400 text-lg font-black uppercase tracking-widest">🚧 En construcción 🚧</p>
+              <p className="text-white/80 text-sm font-semibold leading-snug">A la espera del fichaje de equipos a la Liga</p>
+            </div>
+          ) : (<>
+
           {/* CAMPEONES — torneos terminados (Sábados 1ra Edición, Domingos) */}
           {CAMPEONES_POR_TORNEO[torneo] && (
             <div className="bg-black/60 backdrop-blur-sm rounded-2xl overflow-hidden border border-yellow-500/30">
@@ -314,6 +325,7 @@ export default function Home({ data, torneo }) {
               </div>
             </div>
           ))}
+          </>)}
         </div>
 
       {/* Footer: Redes + Contacto */}
