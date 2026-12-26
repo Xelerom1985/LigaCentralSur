@@ -80,11 +80,13 @@ const CAMPEONES_POR_TORNEO = {
 const SB      = { nombre: 'SB Sports',   logo: '/sponsors/sb.png',      instagram: 'https://www.instagram.com/sbsports.ar/' }
 const ROMAN   = { nombre: 'Román Logic', logo: '/sponsors/roman.png',   instagram: 'https://www.instagram.com/romanlogic.sj/' }
 const BOMBERS = { nombre: 'Bombers',     logo: '/sponsors/bombers.png', instagram: 'https://www.instagram.com/bombers_sj/' }
+const ELITE   = { nombre: 'Elite Sport', logo: '/sponsors/elite.png',   instagram: 'https://www.instagram.com/elit_sport/' }
 const SPONSORS = {
   sabados2: [SB, ROMAN, BOMBERS],
   domingos: [SB],
-  domingos2: [SB],
+  domingos2: [ROMAN, ELITE, SB, BOMBERS],
 }
+const COLUMNAS_SPONSORS = { 1: 'grid-cols-1', 3: 'grid-cols-3', 4: 'grid-cols-4' }
 
 // Fechas cuyo cruce no se muestra en Inicio mientras se arma el fixture (sacar el número cuando esté listo)
 // Torneos que todavía no arrancaron: el Inicio muestra solo el cartel "En construcción"
@@ -391,13 +393,13 @@ export default function Home({ data, torneo }) {
           <div className="text-center text-[9px] text-white/40">Sasha</div>
         </div>
 
-        {/* Sponsors del torneo (Sábados 2da: 3, Domingos: 1) */}
+        {/* Sponsors del torneo (Sábados 2da: 3, Domingos 2da: 4) */}
         {SPONSORS[torneo] && (
           <div className="mt-3 pt-2 border-t border-white/10">
             <div className="text-center text-[9px] text-white/50 font-semibold uppercase tracking-wide mb-2">
               {SPONSORS[torneo].length > 1 ? 'Sponsors' : 'Sponsor'}
             </div>
-            <div className={`grid items-center ${SPONSORS[torneo].length > 1 ? 'grid-cols-3' : 'grid-cols-1'}`}>
+            <div className={`grid items-center ${COLUMNAS_SPONSORS[SPONSORS[torneo].length]}`}>
               {SPONSORS[torneo].map(s => (
                 <a key={s.nombre} href={s.instagram} target="_blank" rel="noopener noreferrer"
                   className="flex justify-center">
